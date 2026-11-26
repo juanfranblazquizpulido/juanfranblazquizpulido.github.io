@@ -1,4 +1,11 @@
-Edited image: research-defense-no-date.png
+Edited image: research-defense-date-only.png
 Original preserved: research-defense.jpg
-Tool: built-in image_gen (precise-object-edit)
+Tool: built-in image_gen (precise-object-edit), followed by constrained patch compositing onto the original with System.Drawing.
+Correction dated 26 November 2026: the previous full generated image altered names and other details and is no longer used.
+Original native dimensions preserved: 961 x 1280. Website header CSS and framing unchanged.
+Only editable rectangle, in original pixel coordinates: x=842, y=634, width=80, height=15.
+Only the generated background within this date rectangle was composited, with local colour matching and a 2-pixel edge blend.
+Verification after saving: 1010 changed pixels inside the date rectangle; ZERO changed pixels outside it compared with research-defense.jpg decoded with System.Drawing.
+All original names, lettering, face, slide contents, lighting and other photo details are consequently preserved pixel for pixel outside the date rectangle.
+The superseded research-defense-no-date.png is retained as an unused historical asset, not a source for this correction.
 Prompt: Remove ONLY the small date text 'Date: 22/06/2026' at the bottom right of the projected slide (approximately x845-920,y633-650 in the 961x1280 source), filling it with the matching pale blue projection background. Preserve the original photo composition, dimensions/aspect ratio, subject's exact face, body, clothing, every other text, screen, podium, lighting and all other pixels as closely as possible. Do not crop, reframe, beautify, or change any other content. Output the complete photo with only that date removed.
