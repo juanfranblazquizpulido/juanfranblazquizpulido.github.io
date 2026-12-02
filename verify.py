@@ -108,6 +108,8 @@ for page, url in zip(['index','research','teaching','cv','contact'],expected):
     if page == 'index':
         assert structured['@type'] == 'ProfilePage'
         assert structured['mainEntity']['name'] == 'Juan Francisco Blázquiz Pulido'
+        assert 'Juan Francisco Blazquiz Pulido' in structured['mainEntity']['alternateName']
+        assert '<p class="muted name-variant">My name is also written as Juan Francisco Blazquiz Pulido, without the accent.</p>' in html
         assert structured['mainEntity']['sameAs'] == [s['url'] for s in socials]
 assert f'Sitemap: {site_url}sitemap.xml' in (out/'robots.txt').read_text(encoding='utf-8')
 print('PASS: canonical URLs, sitemap, robots.txt and Google verification files.')

@@ -38,7 +38,7 @@ def document(page,title,body,subtitle='',home=False):
     plain_title=re.sub('<[^>]+>',' ',title)
     nav=''.join(f'<a href="{p}.html"'+(' aria-current="page"' if p==page else '')+f'>{n}</a>' for p,n in pages)
     descriptions = {
-        'index': 'Official academic website of Juan Francisco Blázquiz Pulido (Juanfran), Assistant Professor of Economics at the University of Valencia. Research, teaching and CV.',
+        'index': 'Juan Francisco Blázquiz Pulido, also written as Juan Francisco Blazquiz Pulido. Official academic website: Assistant Professor of Economics, University of Valencia.',
         'research': 'Research by Juan Francisco Blázquiz Pulido: publications, working papers and conferences in behavioral and experimental economics and game theory.',
         'teaching': 'Teaching experience of Juan Francisco Blázquiz Pulido at the University of Valencia, University of Alicante and IMT School for Advanced Studies Lucca.',
         'cv': 'Curriculum vitae of Juan Francisco Blázquiz Pulido, Assistant Professor at the University of Valencia. View and download the latest academic CV.',
@@ -141,6 +141,7 @@ def news_section():
 home=blocks('inicio')
 body=f'''<div class="wrap about-layout"><aside class="profile"><img class="portrait" src="{escape(assets['portrait'],quote=True)}" alt="Juan Francisco Blázquiz Pulido" width="1280" height="1280"><div class="profile-caption"><span class="eyebrow">ASSISTANT PROFESSOR</span><p>Valencia, Spain</p></div><div class="profile-actions"><a class="button" href="research.html#publications">Publications</a><a class="button" href="cv.html">CV</a><a class="button" href="mailto:jf.blazquizpulido@imtlucca.it">Email</a></div><div class="profile-section"><h3>Find me online</h3>{profiles(icons=True)}</div></aside><article class="biography"><h2>Welcome to my academic website!</h2><p class="intro-note">You can call me <strong>Juanfran</strong>, a Spanish short form of Juan Francisco.</p><p class="eyebrow accent">ABOUT ME</p>{''.join(para(home[i]['html']) for i in [3,4,5])}<div class="text-actions"><a href="research.html">Explore my research <span aria-hidden="true">→</span></a><a href="contact.html">Contact me <span aria-hidden="true">↗</span></a></div>{news_section()}</article></div>'''
 # On phones the profile links follow News; CSS shows only one copy at a time.
+body=body.replace('<div class="text-actions">', '<p class="muted name-variant">My name is also written as Juan Francisco Blazquiz Pulido, without the accent.</p><div class="text-actions">')
 body=body.replace('</article>',f'<section class="mobile-profiles"><h2>Find me online</h2>{profiles(icons=True)}</section></article>')
 document('index','Juan Francisco Blázquiz Pulido',body,'Assistant Professor · University of Valencia (UV)',True)
 
