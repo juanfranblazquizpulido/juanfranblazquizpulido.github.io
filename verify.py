@@ -101,6 +101,14 @@ for page, url in zip(['index','research','teaching','cv','contact'],expected):
     html=(out/(page+'.html')).read_text(encoding='utf-8')
     assert html.count('rel="canonical"') == 1
     assert f'<link rel="canonical" href="{url}">' in html
+    structured = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', html, re.S)[1])
+    assert structured['url'] == url
+    assert 'href="index.html"' not in html
+    assert ElementTree.parse(out/'sitemap.xml').findall('{*}url/{*}lastmod')[expected.index(url)].text == updates[page]['date']
+    if page == 'index':
+        assert structured['@type'] == 'ProfilePage'
+        assert structured['mainEntity']['name'] == 'Juan Francisco Blázquiz Pulido'
+        assert structured['mainEntity']['sameAs'] == [s['url'] for s in socials]
 assert f'Sitemap: {site_url}sitemap.xml' in (out/'robots.txt').read_text(encoding='utf-8')
 print('PASS: canonical URLs, sitemap, robots.txt and Google verification files.')
 print('No browser visual test was performed.')

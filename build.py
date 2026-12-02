@@ -37,7 +37,14 @@ def conference_refs(s):
 def document(page,title,body,subtitle='',home=False):
     plain_title=re.sub('<[^>]+>',' ',title)
     nav=''.join(f'<a href="{p}.html"'+(' aria-current="page"' if p==page else '')+f'>{n}</a>' for p,n in pages)
-    desc=('Juan Francisco Blázquiz Pulido — Assistant Professor at the Universitat de València, Department of Economic Analysis. Behavioral and experimental economics, game theory and neuroeconomics.' if home else f'{plain_title} — Juan Francisco Blázquiz Pulido, Assistant Professor at the Universitat de València.')
+    descriptions = {
+        'index': 'Official academic website of Juan Francisco Blázquiz Pulido (Juanfran), Assistant Professor of Economics at the University of Valencia. Research, teaching and CV.',
+        'research': 'Research by Juan Francisco Blázquiz Pulido: publications, working papers and conferences in behavioral and experimental economics and game theory.',
+        'teaching': 'Teaching experience of Juan Francisco Blázquiz Pulido at the University of Valencia, University of Alicante and IMT School for Advanced Studies Lucca.',
+        'cv': 'Curriculum vitae of Juan Francisco Blázquiz Pulido, Assistant Professor at the University of Valencia. View and download the latest academic CV.',
+        'contact': 'Contact Juan Francisco Blázquiz Pulido: email addresses and postal address at the Department of Economic Analysis, University of Valencia.',
+    }
+    desc = descriptions[page]
     image=escape(assets['inicio' if home else page],quote=True)
     if home:
         title = 'Juan Francisco <span class="surname">Blázquiz Pulido</span>'
@@ -70,6 +77,26 @@ def document(page,title,body,subtitle='',home=False):
 <body><a class="skip" href="#main">Skip to content</a><header class="site-header"><div class="wrap header-inner"><a class="brand" href="index.html"><img class="brand-photo" src="{escape(assets['portrait'],quote=True)}" alt="" width="52" height="52"><span>Juanfran <span class="surname">Blázquiz Pulido</span></span></a><nav aria-label="Main navigation">{nav}<button id="theme-toggle" class="theme-toggle" type="button" hidden aria-label="Colour theme: Auto">◐</button></nav></div></header><main id="main">{hero}{body}</main><footer><div class="wrap"><div class="footer-top"><div><a class="footer-name" href="index.html">Juan Francisco Blázquiz Pulido</a><p><a href="https://www.uv.es/uvweb/college/en/profile-1285950309813.html?p2=blazpu@uv.es&amp;idA=">Department of Economic Analysis</a><br><a href="https://www.uv.es/uvweb/college/en/university-valencia-1285845048380.html">University of Valencia</a></p></div><div><p class="footer-label">Find me online</p>{profiles()}</div></div><div class="footer-bottom"><span>Content last updated: __UPDATED__</span><a href="mailto:jf.blazquizpulido@imtlucca.it">Get in touch <span aria-hidden="true">↗</span></a></div></div></footer>{analytics_script}</body></html>'''
     canonical = SITE_URL + ('' if home else page + '.html')
     html = html.replace('</head>', f'<link rel="canonical" href="{canonical}"><meta property="og:url" content="{canonical}"></head>')
+    # Use one home URL consistently; /index.html remains a working canonical alias.
+    html = html.replace('href="index.html"', 'href="./"')
+    person = {
+        '@type': 'Person', '@id': SITE_URL + '#person',
+        'name': 'Juan Francisco Blázquiz Pulido',
+        'alternateName': ['Juanfran Blázquiz Pulido', 'Juan Francisco Blazquiz Pulido', 'Juanfran Blazquiz Pulido'],
+        'url': SITE_URL, 'image': SITE_URL + assets['portrait'],
+        'jobTitle': 'Assistant Professor',
+        'worksFor': {'@type': 'CollegeOrUniversity', 'name': 'University of Valencia',
+                     'alternateName': 'Universitat de València', 'url': 'https://www.uv.es/'},
+        'sameAs': [s['url'] for s in socials],
+    }
+    structured = {'@context': 'https://schema.org',
+                  '@type': 'ProfilePage' if home else 'WebPage',
+                  '@id': canonical + '#webpage', 'url': canonical,
+                  'name': 'Juan Francisco Blázquiz Pulido | Academic website' if home else plain_title + ' | Juan Francisco Blázquiz Pulido',
+                  'description': desc}
+    structured['mainEntity' if home else 'about'] = person if home else {'@id': SITE_URL + '#person'}
+    markup = json.dumps(structured, ensure_ascii=False).replace('<', '\\u003c')
+    html = html.replace('</head>', '<script type="application/ld+json">' + markup + '</script></head>')
     # Changed CSS gets a new URL so browsers do not reuse an older cached layout.
     for stylesheet in ('styles.css', 'custom.css'):
         version = fingerprint([(OUT/stylesheet).read_text(encoding='utf-8')])[:12]
@@ -170,9 +197,9 @@ document('contact','Contact',contact)
 (OUT/'.nojekyll').write_text('')
 # Retain the original home-page name for bookmarks and migrated links.
 (OUT/'inicio.html').write_text('<!doctype html><html lang="en"><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=index.html"><title>Juan Francisco Blázquiz Pulido</title><a href="index.html">Go to the homepage</a></html>',encoding='utf-8')
-# Only canonical public pages belong in the sitemap; do not invent modification dates.
+# Only canonical public pages, using the persisted real content-change dates.
 urls = [SITE_URL + ('' if page == 'index' else page + '.html') for page, _ in pages]
-(OUT/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'  <url><loc>{escape(url)}</loc></url>\n' for url in urls) + '</urlset>\n', encoding='utf-8')
+(OUT/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'  <url><loc>{escape(url)}</loc><lastmod>{updates[page]["date"]}</lastmod></url>\n' for (page, _), url in zip(pages, urls)) + '</urlset>\n', encoding='utf-8')
 (OUT/'robots.txt').write_text(f'User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}sitemap.xml\n', encoding='utf-8')
 write_records(update_file, updates)
 print('Built five pages, home alias, sitemap, robots.txt, stylesheet and assets in dist/')
